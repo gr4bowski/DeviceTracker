@@ -1,0 +1,24 @@
+spring:
+  application:
+    name: gps-tracker
+  datasource:
+    url: ${DB_URL:jdbc:postgresql://localhost:5432/gps}
+    username: ${DB_USER:gps}
+    password: ${DB_PASSWORD:gps}
+  jpa:
+    hibernate:
+      ddl-auto: validate # schema comes from Flyway, not Hibernate
+    open-in-view: false
+    properties:
+      hibernate:
+        jdbc:
+          time_zone: UTC
+  flyway:
+    enabled: true
+
+server:
+  port: ${SERVER_PORT:8080}
+
+app:
+  location:
+    max-future-skew: PT5M
