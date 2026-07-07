@@ -28,6 +28,7 @@ API docs at `/swagger-ui.html` once the app is running (raw spec at `/v3/api-doc
 | GET    | `/devices/{id}`                   | 404 if unknown                        |
 | POST   | `/devices/{id}/locations`         | 202, 400 on bad coords/timestamp      |
 | GET    | `/devices/{id}/locations/current` | last known position, 404 if none      |
+| GET    | `/devices/{id}/locations`         | full history, most recent first       |
 
 Register:
 ```json
@@ -52,8 +53,9 @@ Every submitted position is appended to `locations` (full history) and also upse
 over history. A `LocationRecordedEvent` fires after each save but nothing listens to it yet —
 it's there for whenever real-time push gets added.
 
+`mvn test` also runs an integration test now (Testcontainers, real Postgres, real HTTP calls), needs Docker running.
+
 ## TODO
 
 - auth (right now anyone who knows a device id can post locations for it)
-- more tests (ie integration testss), `mvn test` only runs a couple basic ones on the services so far
 - real-time endpoint (WebSocket/SSE) off the `LocationRecordedEvent`
