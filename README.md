@@ -18,7 +18,8 @@ local Postgres.
 
 ## API
 
-Base path: `/api/v1`
+Base path: `/api/v1`.
+API docs at `/swagger-ui.html` once the app is running (raw spec at `/v3/api-docs`).
 
 | Method | Path                              | Notes                                 |
 |--------|-----------------------------------|---------------------------------------|
