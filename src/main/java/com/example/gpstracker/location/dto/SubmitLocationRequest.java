@@ -4,6 +4,7 @@ import javax.validation.constraints.DecimalMax;
 import javax.validation.constraints.DecimalMin;
 import javax.validation.constraints.NotNull;
 import java.time.Instant;
+import java.util.Locale;
 import java.util.UUID;
 
 public class SubmitLocationRequest {
@@ -46,6 +47,10 @@ public class SubmitLocationRequest {
     }
 
     public String toSignedMessage(UUID deviceId) {
-        return deviceId + "|" + latitude + "|" + longitude + "|" + timestamp;
+        return deviceId + "|" + format(latitude) + "|" + format(longitude) + "|" + timestamp;
+    }
+
+    private static String format(double value) {
+        return String.format(Locale.ROOT, "%.8f", value);
     }
 }

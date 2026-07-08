@@ -40,7 +40,8 @@ Submit a position:
 ```json
 { "latitude": 52.193633, "longitude": 20.929910, "timestamp": "2026-07-07T07:07:07Z" }
 ```
-Also needs `X-Signature` header SHA256withECDSA signature over `deviceId|latitude|longitude|timestamp`, made with the device's private key.
+Also needs `X-Signature` header, SHA256withECDSA over `deviceId|lat|lon|timestamp`,
+cooridnates fixed to 8 decimal places no matter what the JSON body has.
 
 `scripts/demo.sh` generates a keypair, registers a device, signs a location, and submits it run it against a running instance to test the whole flow (needs `openssl`, `curl`).
 

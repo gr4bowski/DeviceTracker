@@ -15,7 +15,9 @@ echo "registered device: $DEVICE_ID"
 LATITUDE="52.193633"
 LONGITUDE="20.929910"
 TIMESTAMP=$(date -u +"%Y-%m-%dT%H:%M:%SZ")
-MESSAGE="${DEVICE_ID}|${LATITUDE}|${LONGITUDE}|${TIMESTAMP}"
+
+# the signed string always uses 8 decimal places, regardless of the JSON body's own precision
+MESSAGE="${DEVICE_ID}|$(printf "%.8f" "$LATITUDE")|$(printf "%.8f" "$LONGITUDE")|${TIMESTAMP}"
 SIGNATURE=$(printf '%s' "$MESSAGE" | openssl dgst -sha256 -sign device.key | base64 | tr -d '\n')
 
 echo "submitting location..."
