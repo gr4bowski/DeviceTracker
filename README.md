@@ -41,28 +41,43 @@ Submit a position:
 { "latitude": 52.193633, "longitude": 20.929910, "timestamp": "2026-07-07T07:07:07Z" }
 ```
 Also needs `X-Signature` header, SHA256withECDSA over `deviceId|lat|lon|timestamp`,
-cooridnates fixed to 8 decimal places no matter what the JSON body has.
+coordinates fixed to 8 decimal places no matter what the JSON body has.
 
-`scripts/demo.sh` generates a keypair, registers a device, signs a location, and submits it run it against a running instance to test the whole flow (needs `openssl`, `curl`).
+`scripts/demo.sh` generates a keypair, registers a device, signs a location, and submits it,
+to be run against a running instance to test the whole flow (needs `openssl`, `curl`).
+
+## Design notes
+
+Every submitted position is appended to `locations` (full history) and also upserted into
+`latest_locations`, so reading the current position is a single-row lookup instead of a scan
+over history that keeps growing. Ingest is plain stateless HTTP, so handling more devices is
+adding app instances behind a load balancer, not a redesign. `LocationRecordedEvent` fires
+after each save but nothing listens to it yet - it's there for whenever a WebSocket push or a
+Kafka consumer gets added, without touching the write path.
+
+Reads stay unauthenticated on purpose. The signature only guards writes, since the goal was
+stopping spoofed locations, not locking down reads.
 
 ## Layout
 
 ```
 device/     registration, listing, details
 location/   location ingest, location read (current or history log)
-common/     error handling
 security/   signature verification
+common/     error handling
 ```
 
-Every submitted position is appended to `locations` (full history) and also upserted into
-`latest_locations`, so reading the current position is a single-row lookup instead of a scan
-over history. A `LocationRecordedEvent` fires after each save but nothing listens to it yet.
-It's there for whenever real-time push gets added
+## Tests
 
-`mvn test` also runs an integration test now (Testcontainers, real Postgres, real HTTP calls), needs Docker running.
+```bash
+mvn test
+```
+
+Unit tests on the services (mocked repositories), plus one integration test that spins up a
+real Postgres via Testcontainers and hits the actual HTTP endpoints. Needs Docker running.
 
 ## TODO
 
 - real-time endpoint (WebSocket/SSE) on `LocationRecordedEvent`
 - key rotation / revocation for devices (currently a public key is set once at registration, forever)
-- verify if the read path should be encrypted as well
+- logging (especially for rejected submissions)
