@@ -26,6 +26,9 @@ public class Device {
     @Column(nullable = false)
     private DeviceType type;
 
+    @Column(name = "public_key", nullable = false)
+    private String publicKey;
+
     @Column(name = "created_at", nullable = false)
     private Instant createdAt;
 
@@ -33,11 +36,12 @@ public class Device {
         // for JPA
     }
 
-    public Device(UUID id, String uniqueIdentifier, String name, DeviceType type, Instant createdAt) {
+    public Device(UUID id, String uniqueIdentifier, String name, DeviceType type, String publicKey, Instant createdAt) {
         this.id = id;
         this.uniqueIdentifier = uniqueIdentifier;
         this.name = name;
         this.type = type;
+        this.publicKey = publicKey;
         this.createdAt = createdAt;
     }
 
@@ -55,6 +59,10 @@ public class Device {
 
     public DeviceType getType() {
         return type;
+    }
+
+    public String getPublicKey() {
+        return publicKey;
     }
 
     public Instant getCreatedAt() {

@@ -1,11 +1,14 @@
 package com.example.gpstracker.location;
 
 import com.example.gpstracker.common.ApiExceptions.DeviceNotFoundException;
+import com.example.gpstracker.common.ApiExceptions.InvalidSignatureException;
 import com.example.gpstracker.common.ApiExceptions.NoCurrentLocationException;
 import com.example.gpstracker.common.ApiExceptions.ValidationException;
+import com.example.gpstracker.device.Device;
 import com.example.gpstracker.device.DeviceRepository;
 import com.example.gpstracker.location.dto.LocationResponse;
 import com.example.gpstracker.location.dto.SubmitLocationRequest;
+import com.example.gpstracker.security.SignatureService;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.context.ApplicationEventPublisher;
 import org.springframework.stereotype.Service;
@@ -24,24 +27,30 @@ public class LocationService {
     private final LocationRepository locationRepository;
     private final LatestLocationRepository latestLocationRepository;
     private final ApplicationEventPublisher eventPublisher;
+    private final SignatureService signatureService;
     private final Duration maxFutureSkew;
 
     public LocationService(DeviceRepository deviceRepository,
                            LocationRepository locationRepository,
                            LatestLocationRepository latestLocationRepository,
                            ApplicationEventPublisher eventPublisher,
+                           SignatureService signatureService,
                            @Value("${app.location.max-future-skew}") Duration maxFutureSkew) {
         this.deviceRepository = deviceRepository;
         this.locationRepository = locationRepository;
         this.latestLocationRepository = latestLocationRepository;
         this.eventPublisher = eventPublisher;
+        this.signatureService = signatureService;
         this.maxFutureSkew = maxFutureSkew;
     }
 
     @Transactional
-    public void submitLocation(UUID deviceId, SubmitLocationRequest request) {
-        if (!deviceRepository.existsById(deviceId)) {
-            throw new DeviceNotFoundException(deviceId);
+    public void submitLocation(UUID deviceId, String signature, SubmitLocationRequest request) {
+        Device device = deviceRepository.findById(deviceId)
+                .orElseThrow(() -> new DeviceNotFoundException(deviceId));
+
+        if (!signatureService.verify(device.getPublicKey(), request.toSignedMessage(deviceId), signature)) {
+            throw new InvalidSignatureException();
         }
 
         Instant now = Instant.now();

@@ -2,8 +2,10 @@ package com.example.gpstracker.device;
 
 import com.example.gpstracker.common.ApiExceptions.DeviceNotFoundException;
 import com.example.gpstracker.common.ApiExceptions.DuplicateDeviceException;
+import com.example.gpstracker.common.ApiExceptions.ValidationException;
 import com.example.gpstracker.device.dto.DeviceResponse;
 import com.example.gpstracker.device.dto.RegisterDeviceRequest;
+import com.example.gpstracker.security.SignatureService;
 import org.springframework.dao.DataIntegrityViolationException;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
@@ -17,9 +19,11 @@ import java.util.stream.Collectors;
 public class DeviceService {
 
     private final DeviceRepository deviceRepository;
+    private final SignatureService signatureService;
 
-    public DeviceService(DeviceRepository deviceRepository) {
+    public DeviceService(DeviceRepository deviceRepository, SignatureService signatureService) {
         this.deviceRepository = deviceRepository;
+        this.signatureService = signatureService;
     }
 
     @Transactional
@@ -27,12 +31,16 @@ public class DeviceService {
         if (deviceRepository.existsByUniqueIdentifier(request.getUniqueIdentifier())) {
             throw new DuplicateDeviceException(request.getUniqueIdentifier());
         }
+        if (!signatureService.isValidPublicKey(request.getPublicKey())) {
+            throw new ValidationException("publicKey is not a valid EC public key");
+        }
 
         Device device = new Device(
                 UUID.randomUUID(),
                 request.getUniqueIdentifier(),
                 request.getName(),
                 request.getType(),
+                request.getPublicKey(),
                 Instant.now());
 
         try {

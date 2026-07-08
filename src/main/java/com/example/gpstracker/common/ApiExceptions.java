@@ -25,6 +25,12 @@ public final class ApiExceptions {
         }
     }
 
+    public static class InvalidSignatureException extends RuntimeException {
+        public InvalidSignatureException() {
+            super("Missing or invalid location signature");
+        }
+    }
+
     public static class ValidationException extends RuntimeException {
         public ValidationException(String message) {
             super(message);

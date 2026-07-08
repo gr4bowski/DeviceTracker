@@ -8,6 +8,7 @@ import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.PathVariable;
 import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.RequestBody;
+import org.springframework.web.bind.annotation.RequestHeader;
 import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.ResponseStatus;
 import org.springframework.web.bind.annotation.RestController;
@@ -27,9 +28,11 @@ public class LocationController {
     }
 
     @PostMapping
-    public ResponseEntity<Void> update(@PathVariable UUID deviceId, @Valid @RequestBody SubmitLocationRequest request) {
+    public ResponseEntity<Void> submit(@PathVariable UUID deviceId,
+                                        @RequestHeader("X-Signature") String signature,
+                                        @Valid @RequestBody SubmitLocationRequest request) {
 
-        locationService.submitLocation(deviceId, request);
+        locationService.submitLocation(deviceId, signature, request);
         return ResponseEntity.accepted().build();
     }
 

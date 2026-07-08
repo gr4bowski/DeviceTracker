@@ -4,6 +4,7 @@ import javax.validation.constraints.DecimalMax;
 import javax.validation.constraints.DecimalMin;
 import javax.validation.constraints.NotNull;
 import java.time.Instant;
+import java.util.UUID;
 
 public class SubmitLocationRequest {
 
@@ -42,5 +43,9 @@ public class SubmitLocationRequest {
 
     public void setTimestamp(Instant timestamp) {
         this.timestamp = timestamp;
+    }
+
+    public String toSignedMessage(UUID deviceId) {
+        return deviceId + "|" + latitude + "|" + longitude + "|" + timestamp;
     }
 }

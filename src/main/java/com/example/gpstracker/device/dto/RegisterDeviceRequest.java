@@ -19,6 +19,9 @@ public class RegisterDeviceRequest {
     @Size(max = 255)
     private String uniqueIdentifier;
 
+    @NotBlank
+    private String publicKey;
+
     public String getName() {
         return name;
     }
@@ -41,5 +44,13 @@ public class RegisterDeviceRequest {
 
     public void setUniqueIdentifier(String uniqueIdentifier) {
         this.uniqueIdentifier = uniqueIdentifier;
+    }
+
+    public String getPublicKey() {
+        return publicKey;
+    }
+
+    public void setPublicKey(String publicKey) {
+        this.publicKey = publicKey;
     }
 }
