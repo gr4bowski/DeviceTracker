@@ -46,6 +46,13 @@ coordinates fixed to 8 decimal places no matter what the JSON body has.
 `scripts/demo.sh` generates a keypair, registers a device, signs a location, and submits it,
 to be run against a running instance to test the whole flow (needs `openssl`, `curl`).
 
+`scripts/tracker.sh` is the same flow but interactive - run it with no args for a menu, or give
+it subcommands (`register`, `submit`, `current`, `history`, `simulate`, ...). Since it makes the
+keypair, it keeps each device's private key under `scripts/.tracker/` (gitignored) so you can
+come back and submit more locations for a device you registered earlier. `simulate` sends a
+handful of drifting points so there's a track to read back. Needs `jq` on top of `openssl` and
+`curl`. Point it elsewhere with `TRACKER_API=...`.
+
 ## Design notes
 
 Every submitted position is appended to `locations` (full history) and also upserted into
