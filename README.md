@@ -10,11 +10,11 @@ Java 11 + Spring Boot 2.7 + Spring Data JPA + PostgreSQL + Flyway.
 docker compose up --build
 ```
 
-API is at `http://localhost:8080`. Postgres comes up with it and Flyway applies the schema on
-startup.
-
 Without Docker: set `DB_URL`, `DB_USER`, `DB_PASSWORD` and run `mvn spring-boot:run` against a
 local Postgres.
+
+API is at `http://localhost:8080`. Postgres comes up with it and Flyway applies the schema on
+startup.
 
 ## API
 
